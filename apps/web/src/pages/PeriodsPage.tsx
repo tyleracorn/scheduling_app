@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Period } from "../lib/period-types";
+import { draftAutoStartStoredLabel } from "../lib/calendar-utils";
 import { calendarPathForPeriod, coordinatePathForPeriod } from "../lib/period-navigation";
 import { useAuth } from "../context/AuthContext";
 import { PeriodPlanForm } from "../components/PeriodPlanForm";
@@ -176,6 +177,11 @@ export function PeriodsPage() {
                   <p className="text-sm text-slate-600 mt-1">
                     {p.start_date} – {p.end_date} · {statusLabel(p.status)}
                   </p>
+                  {p.status === "open" && (
+                    <p className="text-sm text-slate-600 mt-1">
+                      {draftAutoStartStoredLabel(p.draft_start_at, p.start_date)}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link

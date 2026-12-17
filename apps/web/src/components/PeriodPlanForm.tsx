@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { draftAutoStartPreviewLabel } from "../lib/calendar-utils";
 import type { PeriodPlanPreview } from "../lib/period-types";
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -348,6 +349,9 @@ export function PeriodPlanForm({
                     <li key={`${p.start_date}-${p.name}`}>
                       <p className="font-medium text-slate-700">
                         {p.name}: {p.start_date} – {p.end_date} ({p.week_count} weeks)
+                      </p>
+                      <p>
+                        {draftAutoStartPreviewLabel(p.start_date, planForm.draft_start_lead_days)}
                       </p>
                       <ul className="mt-1 ml-3 space-y-0.5">
                         {p.weeks.map((w) => (

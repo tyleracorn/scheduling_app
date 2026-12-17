@@ -39,6 +39,51 @@ export function weekdayName(dayIndex: number): string {
   return WEEKDAY_LABELS[dayIndex] ?? "Sun";
 }
 
+const DRAFT_AUTO_START_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thur", "Fri", "Sat"];
+const DRAFT_AUTO_START_MANUAL = "Manual start, or the day the period starts";
+
+function utcCivilDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  return new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1));
+}
+
+/** yyyy-mm-dd (DDD), with Thursday written as Thur. Uses the UTC calendar day. */
+export function formatDraftAutoStartDate(isoDate: string): string {
+  const date = utcCivilDate(isoDate);
+  const weekday = DRAFT_AUTO_START_WEEKDAYS[date.getUTCDay()] ?? "Sun";
+  return `${isoDate.slice(0, 10)} (${weekday})`;
+}
+
+function shiftUtcDate(isoDate: string, days: number): string {
+  const date = utcCivilDate(isoDate);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Preview label. Lead days of 0 is manual start or the period's first day. */
+export function draftAutoStartPreviewLabel(periodStartDate: string, leadDays: number): string {
+  if (leadDays <= 0) {
+    return `Draft auto-start: ${DRAFT_AUTO_START_MANUAL}`;
+  }
+  const autoDate = shiftUtcDate(periodStartDate, -leadDays);
+  return `Draft auto-start: ${formatDraftAutoStartDate(autoDate)}`;
+}
+
+/**
+ * Label for a stored draft_start_at. A missing time, or a UTC date equal to the
+ * period start, means lead days was 0.
+ */
+export function draftAutoStartStoredLabel(
+  draftStartAt: string | null | undefined,
+  periodStartDate: string,
+): string {
+  const storedDate = draftStartAt?.slice(0, 10);
+  if (!storedDate || storedDate === periodStartDate) {
+    return `Draft auto-start: ${DRAFT_AUTO_START_MANUAL}`;
+  }
+  return `Draft auto-start: ${formatDraftAutoStartDate(storedDate)}`;
+}
+
 export type SchedulingWeekBoundary = {
   week: CalendarWeek;
   kind: "start" | "end";

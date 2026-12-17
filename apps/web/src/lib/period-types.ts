@@ -53,6 +53,7 @@ export type Period = {
   start_date: string;
   end_date: string;
   opening_at: string;
+  draft_start_at?: string | null;
   status: string;
   draft_started_at: string | null;
   published_at: string | null;
