@@ -2,7 +2,6 @@ import type { CalendarNote, CalendarWeek, OccupancyIndicator } from "../lib/cale
 import {
   assignmentsForDay,
   buildMonthGrid,
-  householdInitial,
   householdShortLabel,
   noteHouseholdsForDay,
   notesForDay,
@@ -12,7 +11,7 @@ import {
   weekdayHeaders,
   weekForDay,
 } from "../lib/calendar-utils";
-import { occupancyCellChrome, occupancyPillClass } from "../lib/occupancy-display";
+import { occupancyCellChrome } from "../lib/occupancy-display";
 import { getOccupancyDisplayStrength } from "../lib/preferences";
 
 type Props = {
@@ -75,19 +74,22 @@ export function MonthCalendar({ year, month, weeks, notes, occupancy, onSelectDa
             const isHandoff = hasStart && hasEnd;
             const multiAssignment = dayAssignments.length > 1;
             const compactAssignment = multiAssignment || displayStrength === "subtle";
-            const visibleOccupancy = dayOccupancy.slice(0, occChrome.maxPills);
-            const hiddenOccupancy = dayOccupancy.length - visibleOccupancy.length;
+            const occupancyTitle =
+              dayOccupancy.length > 0
+                ? dayOccupancy.map((o) => `${o.household_name}: ${o.status}`).join(", ")
+                : undefined;
 
             return (
               <button
                 key={ci}
                 type="button"
                 onClick={() => onSelectDay(date, week)}
+                title={occupancyTitle}
                 className={`min-h-[76px] sm:min-h-[92px] p-0.5 sm:p-1 text-left border-r border-slate-100 last:border-r-0 hover:bg-slate-50/80 transition-colors flex flex-col ${
                   hasStart ? "border-l-[3px] border-l-indigo-500" : ""
                 } ${hasEnd ? "border-r-[3px] border-r-slate-400" : ""} ${
                   isHandoff ? "bg-violet-50/40" : ""
-                } ${occChrome.cellClass}`}
+                } ${occChrome}`}
               >
                 <div className="flex justify-between items-start gap-0.5 shrink-0">
                   <span className="text-xs text-slate-500">{dayNum}</span>
@@ -164,41 +166,6 @@ export function MonthCalendar({ year, month, weeks, notes, occupancy, onSelectDa
                         Open
                       </div>
                     )}
-
-                  {visibleOccupancy.length > 0 && (
-                    <div
-                      className={`flex flex-wrap gap-0.5 ${
-                        displayStrength === "subtle" ? "justify-end" : "justify-start"
-                      }`}
-                      title={dayOccupancy.map((o) => `${o.household_name}: ${o.status}`).join(", ")}
-                    >
-                      {visibleOccupancy.map((o) =>
-                        displayStrength === "subtle" ? (
-                          <span
-                            key={o.id}
-                            className={`inline-block ${occChrome.pillClass} ${occupancyPillClass(o.status, displayStrength)}`}
-                            title={`${o.household_name} (${o.status})`}
-                            aria-hidden
-                          />
-                        ) : (
-                          <span
-                            key={o.id}
-                            className={`inline-flex items-center ${occChrome.pillClass} ${occupancyPillClass(o.status, displayStrength)}`}
-                            title={`${o.household_name} (${o.status})`}
-                          >
-                            {displayStrength === "strong"
-                              ? o.household_name.length > 9
-                                ? `${o.household_name.slice(0, 8)}…`
-                                : o.household_name
-                              : householdInitial(o.household_name)}
-                          </span>
-                        ),
-                      )}
-                      {hiddenOccupancy > 0 && (
-                        <span className="text-[8px] text-slate-500 font-medium">+{hiddenOccupancy}</span>
-                      )}
-                    </div>
-                  )}
                 </div>
               </button>
             );

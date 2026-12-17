@@ -356,15 +356,15 @@ export function SettingsPage() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-medium text-slate-800 mb-1">Occupancy on calendar</h2>
         <p className="text-xs text-slate-500 mb-4">
-          How strongly green/red occupancy shows on day cells. Saved in this browser only. When
-          multiple households overlap on a handoff day, each gets a small labeled marker.
+          How strongly green/red occupancy shows on day cells. Saved in this browser only. Hover a
+          day to see which household is green or red.
         </p>
         <div className="space-y-3">
           {(
             [
-              ["subtle", "Subtle", "Thin outline; tiny dots when several households overlap."],
-              ["standard", "Standard", "Colored outline + tint; household initial on each marker."],
-              ["strong", "Strong", "Bold outline and background; easiest to scan at a glance."],
+              ["subtle", "Subtle", "Thin outline."],
+              ["standard", "Standard", "Colored outline and light tint."],
+              ["strong", "Strong", "Bold outline and background."],
             ] as const
           ).map(([value, title, desc]) => (
             <label
